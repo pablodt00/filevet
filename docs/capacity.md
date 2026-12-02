@@ -51,4 +51,4 @@ Expect about 2 to 3 times the input size on top of the base for text formats. On
 
 ## Regressions
 
-The `Benchmarks` workflow runs `benchmarks/` on every push to master and stores the results as the baseline. On a pull request it runs them again and fails when any case's fastest round is more than 20% slower than the master baseline. The fastest round is used because it's the least affected by noisy CI machines.
+On a pull request, the `Benchmarks` workflow runs `benchmarks/` on the base branch and then on the pull request, on the same runner. It fails when any case's fastest round is more than 20% slower than on the base branch. Running both on one machine keeps differences between CI runners' CPUs out of the comparison, and the fastest round is the least affected by noise on a busy machine.
