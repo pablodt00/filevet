@@ -53,3 +53,16 @@ These are normal bugs, so please open a regular issue:
 
 - A missed detection: a malicious file that filevet doesn't flag.
 - A false positive: a legitimate file that gets flagged.
+
+## Supply chain
+
+OSV-Scanner checks `uv.lock` on every pull request and weekly, and checks the published image weekly. Results go to code scanning. Ignored advisories live in [osv-scanner.toml](osv-scanner.toml), each with a reason and an expiry date.
+
+Release artifacts and their SLSA level, as the workflows stand today:
+
+| Artifact | Evidence | SLSA Build level |
+| --- | --- | --- |
+| PyPI wheel and sdist | `actions/attest-build-provenance` attestation, built in `publish.yml` | L2: the build and the attestation run in one workflow, not in an isolated reusable builder |
+| Container image | cosign keyless signature and SPDX SBOM attestation, no provenance attestation | L1 |
+
+Reaching L3 needs a provenance attestation for the image (for example `provenance: mode=max` in `docker/build-push-action`) and a build run through a reusable workflow that the release job can't alter, such as `slsa-framework/slsa-github-generator`. That is tracked in a follow-up issue.

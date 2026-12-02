@@ -1,0 +1,6 @@
+# Each ignore needs a reason and an ignoreUntil date, for example:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-03-01
+# reason = "Not reachable: filevet never calls the affected function"
