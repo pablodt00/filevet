@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Most of the work is parsing file formats and looking for known patterns. The best open-source libraries for that are in Python: `pikepdf` and `pdfminer.six` for PDF, `oletools` for Office macros, `defusedxml` and `lxml` for XML, `yara-python` for YARA. Security and data teams, the people likely to contribute analyzers, already know Python. filevet parses hostile input, so memory safety is a real concern.
+Most of the work is parsing file formats and looking for known patterns. The best open-source libraries for that are in Python: `pikepdf` and `pdfminer.six` for PDF, `oletools` for Office macros, `defusedxml` and `lxml` for XML, `yara-x` for YARA. Security and data teams, the people likely to contribute analyzers, already know Python. filevet parses hostile input, so memory safety is a real concern.
 
 ## Decision
 

@@ -58,3 +58,16 @@ def test_user_rules(sample_dir: Path, tmp_path: Path, monkeypatch: pytest.Monkey
         "YARA rule team_default matched": "medium",
     }
     assert result.findings[0].references == ["https://example.invalid"]
+
+
+def test_rule_file_that_does_not_compile(
+    sample_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "bad.yar").write_text("rule broken { condition: $missing }\n")
+    (tmp_path / "good.yar").write_text('rule ok { strings: $a = "Muster" condition: $a }\n')
+    monkeypatch.setenv("FILEVET_YARA_RULES", str(tmp_path))
+    result = run(Yara(), generators.pdf(sample_dir, text="Muster"))
+    assert {f.title: f.evidence for f in result.findings} == {
+        "YARA rule file failed to compile": str(tmp_path / "bad.yar"),
+        "YARA rule ok matched": "r1_good:ok",
+    }
