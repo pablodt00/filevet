@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1350,7 +1350,7 @@
 <li>The API runs at most one synchronous scan per CPU at a time. Everything larger than <code>FILEVET_SYNC_MAX_BYTES</code> goes to the queue.</li>
 </ul>
 <h2 id="regressions">Regressions<a class="headerlink" href="#regressions" title="Permanent link">&para;</a></h2>
-<p>The <code>Benchmarks</code> workflow runs <code>benchmarks/</code> on every push to master and stores the results as the baseline. On a pull request it runs them again and fails when any case's fastest round is more than 20% slower than the master baseline. The fastest round is used because it's the least affected by noisy CI machines.</p>
+<p>On a pull request, the <code>Benchmarks</code> workflow runs <code>benchmarks/</code> on the base branch and then on the pull request, on the same runner. It fails when any case's fastest round is more than 20% slower than on the base branch. Running both on one machine keeps differences between CI runners' CPUs out of the comparison, and the fastest round is the least affected by noise on a busy machine.</p>
 
 
 
