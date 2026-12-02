@@ -173,7 +173,7 @@ def test_several_paths_give_a_list(
     assert [r["verdict"] for r in json.loads(capsys.readouterr().out)] == ["pass", "block"]
 
 
-@pytest.mark.parametrize("fmt", ["sarif", "junit", "markdown", "table"])
+@pytest.mark.parametrize("fmt", ["sarif", "junit", "markdown", "table", "udm", "splunk-hec"])
 def test_other_formats(fmt: str, benign_pdf: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["scan", str(benign_pdf), "--format", fmt]) == 0
     assert capsys.readouterr().out.strip()

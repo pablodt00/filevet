@@ -46,7 +46,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     scan_parser = commands.add_parser("scan", help="scan files and print a report")
     scan_parser.add_argument("paths", type=Path, nargs="+", metavar="path")
     scan_parser.add_argument(
-        "--format", choices=["json", "table", "sarif", "junit", "markdown"], default="json"
+        "--format",
+        choices=["json", "table", "sarif", "junit", "markdown", "udm", "splunk-hec"],
+        default="json",
     )
     scan_parser.add_argument("--output", type=Path, help="write the report here, not to stdout")
     scan_parser.add_argument("--max-depth", type=int, default=DEFAULT_LIMITS.max_depth)
@@ -171,7 +173,7 @@ def _write(out: TextIO, fmt: str, scanned: list[tuple[str, Report]]) -> None:
         for _, report in scanned:
             _print_table(report, out)
     else:
-        out.write(getattr(formats, fmt)(scanned) + "\n")
+        out.write(getattr(formats, fmt.replace("-", "_"))(scanned) + "\n")
 
 
 def _policy(parser: _Parser, name: str) -> Policy:

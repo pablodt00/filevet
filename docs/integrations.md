@@ -50,6 +50,8 @@ Any CI can run the CLI. Pick the output with `--format`:
 | `sarif` | GitHub code scanning and other SARIF 2.1.0 tools. Each rule links to its page in the rule reference |
 | `junit` | CI dashboards. One test case per file, failed on `review` or `block` |
 | `markdown` | Pull request comments |
+| `udm` | Google Security Operations. One event per finding plus a summary event with the verdict |
+| `splunk-hec` | Splunk HTTP Event Collector. One event per finding plus a summary event |
 | `table` | People at a terminal |
 
 ```sh
@@ -57,6 +59,38 @@ filevet scan --format junit --output filevet.xml --fail-on review -- docs/*.pdf
 ```
 
 `--fail-on <severity|verdict>` makes the exit code `1` when any file reaches that severity or verdict and `0` otherwise.
+
+## SIEMs
+
+`udm` and `splunk-hec` write one JSON event per line. Each file gets one event per finding and one summary event with the verdict. Evidence is escaped and capped at 256 characters, as in every format.
+
+```sh
+filevet scan --format udm --output filevet.ndjson -- incoming/*.pdf
+```
+
+Ship the file with your log shipper, or POST the lines to the SIEM's ingestion endpoint. To push results from the REST API instead, use the [signed webhooks](api.md#webhooks) and convert the report in the receiver.
+
+### Google Security Operations (UDM)
+
+Events are `SCAN_FILE`. The rule ID goes to `security_result.rule_id`, the severity to `security_result.severity`, the file name and hashes to `target.file`, and the verdict to a `verdict` detection field. A file inside an archive is shown as `archive.zip!/inner/name`.
+
+```json
+{"metadata": {"event_timestamp": "2026-01-02T03:04:05+00:00", "event_type": "SCAN_FILE", "vendor_name": "filevet", "product_name": "filevet", "product_version": "0.5.1"}, "target": {"file": {"full_path": "invoice.zip!/inner/x.csv", "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "md5": "dddddddddddddddddddddddddddddddd", "size": "10", "mime_type": "zip"}}, "security_result": [{"rule_id": "parser.csv_formula_injection", "rule_name": "Formula injection", "severity": "HIGH", "confidence_score": 1.0, "summary": "Formula injection", "description": "A cell starts with a formula character.", "detection_fields": [{"key": "evidence", "value": "=cmd|' /C calc'!A0"}, {"key": "verdict", "value": "block"}]}]}
+```
+
+The summary event has the policy's reason in `security_result.summary` and `action` `BLOCK` for a `block` verdict, `QUARANTINE` for `review` and `ALLOW` otherwise.
+
+### Splunk (HEC)
+
+Each line is a HEC event with `source` `filevet` and sourcetype `filevet:finding` or `filevet:summary`.
+
+```json
+{"time": 1767323045.0, "source": "filevet", "sourcetype": "filevet:finding", "event": {"file_path": "invoice.zip!/inner/x.csv", "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "md5": "dddddddddddddddddddddddddddddddd", "size": 10, "file_type": "zip", "rule_id": "parser.csv_formula_injection", "title": "Formula injection", "description": "A cell starts with a formula character.", "severity": "high", "confidence": 1.0, "evidence": "=cmd|' /C calc'!A0", "analyzer": "parser.csv_formula_injection", "verdict": "block"}}
+```
+
+```sh
+curl -H "Authorization: Splunk $HEC_TOKEN" --data-binary @filevet.ndjson https://splunk.example.com:8088/services/collector/event
+```
 
 ## Python applications
 
