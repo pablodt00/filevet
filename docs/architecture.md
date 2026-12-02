@@ -95,7 +95,7 @@ The reasons behind these choices are recorded in [adr/](adr/).
 
 ## Interfaces
 
-- CLI (`interfaces/cli.py`): `scan`, `extract`, `sanitize`, `policy test`, `serve`, `worker` and the informational commands. `sanitize` (`filevet/sanitize.py`) runs in the same sandbox as the analyzers ([sanitize.md](sanitize.md)). Output formats (SARIF, JUnit XML, Markdown) are in `interfaces/formats.py`.
+- CLI (`interfaces/cli.py`): `scan`, `extract`, `sanitize`, `policy test`, `serve`, `worker` and the informational commands. `sanitize` (`filevet/sanitize.py`) runs in the same sandbox as the analyzers ([sanitize.md](sanitize.md)). Output formats (SARIF, JUnit XML, Markdown, Google SecOps UDM, Splunk HEC) are in `interfaces/formats.py`.
 - Library: `filevet.scan`, `filevet.ascan`, `filevet.extract_text`, `filevet.sanitize` and `filevet.Policy`. What's public from 1.0 is listed in [stability.md](stability.md). `ascan` runs the scan in a thread, so the event loop isn't blocked.
 - REST API (`interfaces/api.py`, FastAPI): small uploads are scanned in the request, larger ones are queued. The queue (`interfaces/jobs.py`) is a small `Backend` protocol with a Redis implementation for production and an in-memory one for development ([ADR 12](adr/0012-rest-api-dependencies.md)). Queued uploads are encrypted with Fernet. Workers run the same pipeline, so the isolation model is the same for every interface. Details are in [api.md](api.md), and the Helm chart is described in [kubernetes.md](kubernetes.md).
 - LLM second opinion (`filevet/llm.py`): an optional verifier found through the `filevet.llm_verifiers` entry point group. It sees one `ai.*` finding at a time, can only raise its confidence, and is never called unless `--llm-verify` names it.

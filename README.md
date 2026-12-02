@@ -103,6 +103,8 @@ The full report format is in [docs/schema/report.schema.json](https://github.com
 | `sarif` | GitHub code scanning and other CI tools (SARIF 2.1.0) |
 | `junit` | CI dashboards. One test case per file, failed on `review` or `block` |
 | `markdown` | Pull request comments |
+| `udm` | Google Security Operations events, one per finding plus a verdict summary |
+| `splunk-hec` | Splunk HTTP Event Collector events, one per finding plus a verdict summary |
 
 The verdict comes from a policy: `default`, `strict` (bank-grade intake), `ai-ingestion` (files an LLM will read) or your own YAML file, chosen with `--policy`. `filevet policy test` shows how verdicts change under a policy, and `--suppressions` silences a rule for a known file until a set date. Both are described in [docs/policies.md](https://github.com/pablodt00/filevet/blob/master/docs/policies.md).
 

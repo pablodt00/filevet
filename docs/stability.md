@@ -19,7 +19,7 @@ From 1.0.0, filevet follows [semantic versioning](https://semver.org/). Everythi
 
 - The JSON printed by `filevet sanitize`: `input`, `output` and `removed`, each item with `rule_id`, `title` and `description`.
 
-The `table` output format is for people and can change in any release. Use `json`, `sarif`, `junit` or `markdown` for machines.
+The `table` output format is for people and can change in any release. Use `json`, `sarif`, `junit`, `markdown`, `udm` or `splunk-hec` for machines.
 
 ### Report
 
