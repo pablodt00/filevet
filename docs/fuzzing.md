@@ -35,7 +35,7 @@ The `Fuzz` workflow runs every target for 10 minutes each night, keeps each targ
 1. Download the crash artifact and reproduce it locally inside the test sandbox.
 2. Work out the smallest input that triggers it, and add a generator option to `tests/corpus/generators/` that builds it. Don't commit the crash file itself.
 3. Add a test to `tests/unit/test_fuzz_regressions.py`, fix the bug at its root and check that the test failed before the fix.
-4. If the crash is in a dependency (qpdf, YARA, expat, olefile), report it upstream through that project's security process, and handle the error in filevet in the meantime.
+4. If the crash is in a dependency (qpdf, YARA-X, expat, olefile), report it upstream through that project's security process, and handle the error in filevet in the meantime.
 
 The first runs found four bugs, all fixed with regression tests: an XML declaration with an unknown encoding raised `LookupError` in four analyzers, a corrupt deflate stream raised `zlib.error` inside `malware.office_macros`, a bare carriage return in a CSV field raised `csv.Error` in `integrity.financial_data`, and a huge `startxref` offset raised `OverflowError` in `malware.pdf_active_content`.
 

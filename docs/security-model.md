@@ -58,7 +58,7 @@ Run them yourself with `uv run pytest -m "requires_nsjail or requires_gvisor"`. 
 - Analyzer state must be JSON. The jailed backends rebuild the analyzer from its class and its attributes. Analyzers that keep open handles or compiled objects on `self` get a `pipeline.analyzer_error` saying their state is not JSON.
 - Jails cost start-up time. A jailed run takes 0.3 to 1 s against about 20 ms for a fork, mostly for Python start-up and imports. See [capacity planning](capacity.md).
 - `supports()` runs in the parent. It must look only at the detected type, as the analyzer contract already requires.
-- Native parsers aren't fuzzed with coverage. Fuzzing (see [fuzzing](fuzzing.md)) instruments filevet's Python code. Native code in qpdf, YARA and expat only gets black-box inputs.
+- Native parsers aren't fuzzed with coverage. Fuzzing (see [fuzzing](fuzzing.md)) instruments filevet's Python code. Native code in qpdf, YARA-X and expat only gets black-box inputs.
 
 ## Reporting a sandbox escape
 
