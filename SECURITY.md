@@ -63,6 +63,6 @@ Release artifacts and their SLSA level, as the workflows stand today:
 | Artifact | Evidence | SLSA Build level |
 | --- | --- | --- |
 | PyPI wheel and sdist | `actions/attest-build-provenance` attestation, built in `publish.yml` | L2: the build and the attestation run in one workflow, not in an isolated reusable builder |
-| Container image | cosign keyless signature and SPDX SBOM attestation, no provenance attestation | L1 |
+| Container image | `actions/attest-build-provenance` attestation (also pushed to the registry), BuildKit `provenance: mode=max`, cosign keyless signature and SPDX SBOM attestation | L2: same workflow as the wheel |
 
-Reaching L3 needs a provenance attestation for the image (for example `provenance: mode=max` in `docker/build-push-action`) and a build run through a reusable workflow that the release job can't alter, such as `slsa-framework/slsa-github-generator`. That is tracked in a follow-up issue.
+L3 needs the build to run in a reusable workflow that the release job can't alter, such as `slsa-framework/slsa-github-generator`. We stay at L2 for now: `publish.yml` only runs from release tags and `master`, the actions are pinned by SHA, and the `pypi` environment gates the upload. Verify with `gh attestation verify` as shown in each release's notes.

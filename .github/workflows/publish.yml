@@ -133,6 +133,7 @@ jobs:
       contents: read
       packages: write
       id-token: write
+      attestations: write
     env:
       VERSION: ${{ needs.build.outputs.version }}
     steps:
@@ -153,6 +154,7 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
+          provenance: mode=max
           cache-from: type=gha
           cache-to: type=gha,mode=max
           tags: |
@@ -162,6 +164,11 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ env.VERSION }}
             org.opencontainers.image.licenses=Apache-2.0
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
       - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
@@ -235,6 +242,12 @@ jobs:
 
           \`\`\`sh
           gh attestation verify filevet-$VERSION-py3-none-any.whl --repo $GH_REPO
+          \`\`\`
+
+          Build provenance of the image:
+
+          \`\`\`sh
+          gh attestation verify oci://$IMAGE:$VERSION --repo $GH_REPO
           \`\`\`
 
           Image signature and SBOM:
