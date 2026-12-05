@@ -321,7 +321,7 @@ _SECTOR = 512
 _NONE, _END, _FATSECT = 0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFD
 
 
-def _ole_bytes(streams: dict[str, bytes]) -> bytes:
+def _ole_bytes(streams: dict[str, bytes], declared_size: int | None = None) -> bytes:
     names, kinds, datas = ["Root Entry"], [5], [b""]
     kids: list[list[int]] = [[]]
     index = {"": 0}
@@ -355,7 +355,12 @@ def _ole_bytes(streams: dict[str, bytes]) -> bytes:
 
     directory = b"".join(
         _dir_entry(
-            names[i], kinds[i], right[i], kids[i][0] if kids[i] else _NONE, starts[i], len(datas[i])
+            names[i],
+            kinds[i],
+            right[i],
+            kids[i][0] if kids[i] else _NONE,
+            starts[i],
+            declared_size if declared_size and kinds[i] == 2 else len(datas[i]),
         )
         for i in range(len(names))
     )
@@ -448,8 +453,10 @@ def ole(
     macro_sheet: bool = False,
     dde: str | None = None,
     package: dict[str, list[str]] | None = None,
+    declared_size: int | None = None,
 ) -> Path:
-    return _write(out, name, _ole_document(name, text, vba, macro_sheet, dde, package))
+    document = _ole_document(name, text, vba, macro_sheet, dde, package, declared_size)
+    return _write(out, name, document)
 
 
 def _ole_document(
@@ -459,6 +466,7 @@ def _ole_document(
     macro_sheet: bool,
     dde: str | None,
     package: dict[str, list[str]] | None,
+    declared_size: int | None = None,
 ) -> bytes:
     streams: dict[str, bytes] = {}
     if name.endswith(".doc"):
@@ -474,7 +482,7 @@ def _ole_document(
         streams.update(_vba_streams(vba, storage))
     for label, parts in (package or {}).items():
         streams["\x01Ole10Native"] = _native(label, _blobs(parts))
-    return _ole_bytes(streams)
+    return _ole_bytes(streams, declared_size)
 
 
 def _pdf_string(text: str) -> str:
@@ -526,6 +534,7 @@ def pdf(
     hidden: str = "invisible",
     ocr: bool = False,
     metadata: dict[str, str] | None = None,
+    extra_content: str = "",
 ) -> Path:
     objects: list[bytes | None] = [b""] * 5
 
@@ -603,6 +612,7 @@ def pdf(
     if hidden == "transparent":
         resources += f" /ExtGState << /GS1 {add('<< /Type /ExtGState /ca 0 >>')} 0 R >>"
     content = _pdf_content(text, cover_line, cover_text, retyped_line)
+    content += b" " + extra_content.encode("latin-1")
     if ocr:
         content = b"q 612 0 0 792 0 0 cm /Im1 Do Q " + content.replace(b"BT ", b"BT 3 Tr ", 1)
     if hidden_text is not None:
