@@ -7,7 +7,7 @@ filevet is a self-hosted scanner that checks files (invoices, bank statements, K
 - Threat model: [docs/threat-model.md](docs/threat-model.md)
 - Decisions: [docs/adr/](docs/adr/)
 
-The project is pre-1.0. Parts of the layout below are still planned. Check what exists before assuming a module is there.
+Check what exists before assuming a module is there.
 
 ## Commands
 

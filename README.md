@@ -13,8 +13,7 @@ Fintechs and finance teams take in files from outside every day: invoices, bank 
 
 ## Status
 
-> [!WARNING]
-> filevet is pre-1.0. It detects active content, known malware and parser attacks in PDF, CSV, XLSX and legacy Office files, ISO 20022 XML and ZIP archives, signs of tampering and inconsistent financial data, and hidden content aimed at AI pipelines. It runs as a CLI, a Python library or a REST API. It hasn't been tested against real-world traffic yet. Until 1.0, the CLI, report format and Python API may change between minor versions. [docs/stability.md](https://github.com/pablodt00/filevet/blob/master/docs/stability.md) describes what 1.0 will freeze.
+filevet detects active content, known malware and parser attacks in PDF, CSV, XLSX and legacy Office files, ISO 20022 XML and ZIP archives, signs of tampering and inconsistent financial data, and hidden content aimed at AI pipelines. It runs as a CLI, a Python library or a REST API. It follows semantic versioning, and [docs/stability.md](https://github.com/pablodt00/filevet/blob/master/docs/stability.md) lists what a minor or patch release won't break. It hasn't been tested against real-world traffic, only against a synthetic corpus.
 
 ## Quickstart
 
@@ -56,11 +55,11 @@ Kubernetes: `helm install filevet oci://ghcr.io/pablodt00/charts/filevet --versi
 filevet scan invoice.pdf
 ```
 
-Trimmed output from a file named `invoice.pdf` that's really a Windows executable (the format may still change):
+Trimmed output from a file named `invoice.pdf` that's really a Windows executable:
 
 ```json
 {
-  "filevet_version": "0.1.1",
+  "filevet_version": "1.0.0",
   "artifacts": [
     {
       "id": "1bf01f46-66b9-4b57-a40c-031d8d71615f",
@@ -138,7 +137,7 @@ The repository is a GitHub Action that scans the documents a pull request adds o
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: pablodt00/filevet@v0  # pin to a release tag or commit
+- uses: pablodt00/filevet@v1.0.0  # pin to a release tag or commit
   with:
     policy: strict
 ```
@@ -147,7 +146,7 @@ The job needs `security-events: write`. For pre-commit:
 
 ```yaml
 - repo: https://github.com/pablodt00/filevet
-  rev: v0.4.0
+  rev: v1.0.0
   hooks:
     - id: filevet
 ```
@@ -241,7 +240,7 @@ The full scope is in [docs/SCOPE.md](https://github.com/pablodt00/filevet/blob/m
 
 ## Roadmap
 
-Work is split into phases, each tracked as a [milestone](https://github.com/pablodt00/filevet/milestones): foundations, MVP, integrity checks, platform features (the REST API, policy engine and AI-ingestion checks), and hardening for v1.0.
+Planned work is tracked as [milestones](https://github.com/pablodt00/filevet/milestones).
 
 ## Contributing
 
