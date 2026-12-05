@@ -27,6 +27,10 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/pablodt00/filevet"
 Issues = "https://github.com/pablodt00/filevet/issues"
+Source = "https://github.com/pablodt00/filevet"
+Changelog = "https://github.com/pablodt00/filevet/blob/master/CHANGELOG.md"
+Security = "https://github.com/pablodt00/filevet/blob/master/SECURITY.md"
+Documentation = "https://pablodt00.github.io/filevet/"
 
 [project.scripts]
 filevet = "filevet.interfaces.cli:main"
