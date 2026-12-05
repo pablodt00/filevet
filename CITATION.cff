@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use filevet, please cite it as below.
+title: filevet
+type: software
+authors:
+  - family-names: Durán
+    given-names: Pablo
+license: Apache-2.0
+repository-code: https://github.com/pablodt00/filevet
+version: 0.7.0 # x-release-please-version
+date-released: 2026-12-05
