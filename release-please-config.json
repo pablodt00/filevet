@@ -6,6 +6,7 @@
   "packages": {
     ".": {
       "package-name": "filevet",
+      "release-as": "1.0.0",
       "extra-files": ["CITATION.cff"]
     }
   }
