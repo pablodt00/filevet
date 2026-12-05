@@ -17,7 +17,9 @@ with atheris.instrument_imports(include=["filevet"]):
 
 TARGETS = {"pdf": "pdf", "ooxml": "zip", "ole": "ole", "csv": "text", "xml": "xml", "zip": "zip"}
 SCHEMA = json.loads((Path(__file__).parents[1] / "docs/schema/report.schema.json").read_text())
-LIMITS = Limits(max_input_bytes=1 << 20, max_total_expanded_bytes=8 << 20, timeout_s=10)
+LIMITS = Limits(
+    max_input_bytes=1 << 20, max_total_expanded_bytes=8 << 20, timeout_s=10, max_children=50
+)
 CTX = AnalysisContext(limits=LIMITS)
 
 
