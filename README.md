@@ -170,7 +170,7 @@ With several files, the exit code is the one for the strictest verdict. `--fail-
 
 ## What it checks
 
-Each rule has a page in [docs/rules/](https://github.com/pablodt00/filevet/tree/master/docs/rules) that explains what it means, why it matters for finance files, how to fix the file and when it can be a false positive.
+Each rule has a page in [docs/rules/](https://github.com/pablodt00/filevet/tree/master/docs/rules) that explains what it means, why it matters for finance files, how to fix the file and when it can be a false positive. The "What it means" and "How to fix the file" sections are also copied into each finding as `explanation` and `mitigation`, and shown by the table and Markdown output and as the SARIF rule help. They come from these pages only, never from the file.
 
 | Rule ID | File types | Detects | Severity | References |
 | --- | --- | --- | --- | --- |

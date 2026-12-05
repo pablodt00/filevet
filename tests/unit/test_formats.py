@@ -121,3 +121,12 @@ def test_fails() -> None:
 
 def test_xml_drops_only_forbidden_characters() -> None:
     assert formats._xml("a\x00b\x08c\x0bd\x1fe\tf\ng\r\ufffe<") == "abcde\tf\ng\r&lt;"
+
+
+def test_explanation_reaches_sarif_and_markdown() -> None:
+    f = HOSTILE.model_copy(update={"explanation": "It means *this*.", "mitigation": "Do that."})
+    rule = json.loads(formats.sarif([("a.csv", _report(f))]))["runs"][0]["tool"]["driver"]["rules"][
+        0
+    ]
+    assert rule["help"]["text"] == "It means *this*.\n\nDo that."
+    assert "It means \\*this\\*\\. Do that\\." in formats.markdown([("a.csv", _report(f))])

@@ -23,6 +23,7 @@ from filevet.core.finding import Finding, Severity
 from filevet.core.identify import SNIFF_BYTES, declared_type, detect_type
 from filevet.core.limits import DEFAULT_LIMITS, Limits
 from filevet.core.report import AnalyzerRun, Report, Status
+from filevet.core.rules import rule_text
 from filevet.core.sandbox import Sandbox, get_sandbox
 from filevet.policies import Policy, Suppression
 
@@ -76,7 +77,15 @@ def scan(
                         break
                     expanded += len(child.data)
                     pending.append(_ingest(Path(tmp), child.name, child.data, artifact))
+    findings = [_explain(f) for f in findings]
     return (policy or Policy.load("default")).apply(artifacts, findings, runs, suppressions)
+
+
+def _explain(finding: Finding) -> Finding:
+    text = rule_text(finding.rule_id)
+    if text is None:
+        return finding
+    return finding.model_copy(update={"explanation": text[0], "mitigation": text[1]})
 
 
 def extract_text(
