@@ -24,21 +24,17 @@ Engineering and security teams at fintechs, payment companies and finance depart
 - It does not replace antivirus or EDR, email security, or human review of high-value payments.
 - It never executes or opens files outside its sandbox.
 
-## File types in v0.1
+## File types
 
-PDF, CSV, XLSX, ISO 20022 XML (camt.05x, pain.001, pain.008), and ZIP archives containing these.
+PDF, CSV, XLSX, DOCX, legacy Office (XLS, DOC), ISO 20022 XML (camt.05x, pain.001, pain.008, pacs.008), plain text and ZIP archives containing these.
 
-## Threat model for v0.1
+## Threat model
 
 1. Embedded malware and active content: macros, PDF JavaScript, launch actions, embedded executables.
 2. Parser attacks: CSV formula injection, XXE and entity expansion, zip bombs, path traversal in archives.
 3. Disguised files: extension and content mismatch, polyglots.
-
-## Planned for later
-
-- v0.2: document tampering and financial data integrity.
-- v0.3: hidden content aimed at AI or LLM pipelines.
-- v1.0: a stronger sandbox, fuzzing, a Helm chart, sanitized output for PDF, CSV and XLSX, and a stable API.
+4. Altered documents and inconsistent financial data: tampering traces, invalid IBANs and BICs, totals that don't add up.
+5. Hidden content aimed at AI pipelines: invisible text, metadata payloads, Unicode smuggling, prompt injection phrases.
 
 ## Out of scope
 
@@ -54,7 +50,7 @@ Network traffic analysis, endpoint protection, malware family attribution, and s
 - Every parser runs in isolation.
 - No real malware in the repository.
 
-## v0.1 success criteria
+## Success criteria
 
 - `filevet scan <file>` and `docker run` both work.
 - It flags every sample in the synthetic malicious corpus and gives no block verdicts on the synthetic benign corpus.

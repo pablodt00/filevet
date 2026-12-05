@@ -12,7 +12,7 @@ From 1.0.0, filevet follows semantic versioning ([docs/stability.md](docs/stabil
 | Older minors of the latest major | No | Fixed in a patch of the latest minor. Upgrading within the major is safe by design |
 | Older majors and 0.x | No | No |
 
-Until 1.0.0 ships, the latest 0.x minor gets security fixes. The Docker image and the Helm chart follow the same table.
+The Docker image and the Helm chart follow the same table.
 
 ## Reporting a vulnerability
 

@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: pablodt00/filevet@v1  # pin to a release tag or commit
+      - uses: pablodt00/filevet@v1.0.0  # pin to a release tag or commit
         with:
           policy: strict
 ```
