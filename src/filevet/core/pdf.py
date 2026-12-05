@@ -490,6 +490,7 @@ def _interpret(
         elif (
             op == "Do"
             and operands
+            and isinstance(operands[0], str)
             and operands[0] in (images or set())
             and len(page.images) < MAX_IMAGES
         ):
