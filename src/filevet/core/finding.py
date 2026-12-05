@@ -42,6 +42,8 @@ class Finding(BaseModel):
     evidence: str = ""
     references: list[str] = []
     analyzer: str = ""
+    explanation: str | None = None
+    mitigation: str | None = None
 
     @field_validator("evidence", mode="before")
     @classmethod

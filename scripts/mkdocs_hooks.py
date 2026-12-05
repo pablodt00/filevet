@@ -48,7 +48,8 @@ def rules_page(path: Path) -> str:
             "# Rule reference",
             "",
             "Each rule page explains what the finding means, why it matters for finance files,"
-            " how to fix the file and when it can be a false positive.",
+            " how to fix the file and when it can be a false positive. The first and third sections"
+            " are also the `explanation` and `mitigation` of each finding in the report.",
             "",
             "| Rule ID | Severity |",
             "| --- | --- |",

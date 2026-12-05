@@ -25,7 +25,7 @@ The `table` output format is for people and can change in any release. Use `json
 
 The report JSON is described by [schema/report.schema.json](schema/report.schema.json), which `filevet schema report` prints. 1.0 freezes it at `schema_version: 2`, the version the Phase 3 release introduced. Minor releases can add optional fields and new rule IDs. Removing or renaming a field, changing its type or adding a verdict raises `schema_version` and needs a major release.
 
-Rule IDs are stable. A rule can be retired, and its ID is then never reused for something else. Finding titles, descriptions and evidence are meant for people and can change.
+Rule IDs are stable. A rule can be retired, and its ID is then never reused for something else. Finding titles, descriptions, evidence, `explanation` and `mitigation` are meant for people and can change. `explanation` and `mitigation` are optional: they are `null` for a rule that has no page in `docs/rules/`.
 
 ### Policies and suppressions
 

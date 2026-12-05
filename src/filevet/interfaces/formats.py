@@ -27,6 +27,8 @@ def sarif(scanned: Scanned) -> str:
                 "shortDescription": {"text": f.rule_id},
                 "helpUri": RULES_URL.format(f.rule_id),
             }
+            if f.explanation and f.mitigation:
+                rules[f.rule_id]["help"] = {"text": f"{f.explanation}\n\n{f.mitigation}"}
             location: dict[str, object] = {
                 "physicalLocation": {
                     "artifactLocation": {"uri": path},
@@ -97,6 +99,9 @@ def markdown(scanned: Scanned) -> str:
                 cells = (f.severity, f.rule_id, _md(f.title), f"`{_md_code(f.evidence)}`")
                 out.append("| " + " | ".join(cells) + " |")
             out.append("")
+            for rule_id, f in sorted({f.rule_id: f for f in report.findings}.items()):
+                if f.explanation and f.mitigation:
+                    out.append(f"**`{rule_id}`**: {_md(f.explanation)} {_md(f.mitigation)}\n")
     return "\n".join(out)
 
 

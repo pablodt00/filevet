@@ -46,7 +46,7 @@ class Analyzer(Protocol):
 
 **`Finding`**: one observation. It has a stable namespaced `rule_id` (`parser.csv_formula_injection`), title, description, severity (`info` to `critical`), confidence, artifact ID, location (page, cell, XPath, byte offset or archive path), evidence of at most 256 escaped characters, references (CVE, CWE, OWASP) and the analyzer that produced it.
 
-The pipeline stamps each finding with the artifact ID and the analyzer's name and version, so an analyzer only fills in what it observed.
+The pipeline stamps each finding with the artifact ID and the analyzer's name and version, so an analyzer only fills in what it observed. It also fills `explanation` and `mitigation` from the rule's page in `docs/rules/`, which ships in the wheel. The lookup is by `rule_id` only, so nothing from the file can reach those texts, and a rule without a page gets `null`.
 
 Findings say what was seen. The policy decides what to do about it (block, review or pass with findings), so changing the policy never means changing an analyzer.
 

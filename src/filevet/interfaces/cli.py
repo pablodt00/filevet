@@ -285,7 +285,11 @@ def _print_table(report: Report, out: TextIO) -> None:
     for f in sorted(report.findings, key=lambda f: -f.severity.rank):
         cells = (f.severity, f.rule_id, names.get(f.artifact_id, ""), f.title, f.evidence)
         table.add_row(*(Text(str(cell)) for cell in cells))
-    Console(file=out).print(table)
+    console = Console(file=out)
+    console.print(table)
+    for rule_id, f in sorted({f.rule_id: f for f in report.findings}.items()):
+        if f.explanation and f.mitigation:
+            console.print(Text(f"\n{rule_id}: {f.explanation}\nWhat to do: {f.mitigation}"))
 
 
 def _list_analyzers() -> None:
