@@ -15,7 +15,7 @@ Fintechs and finance teams take in files from outside every day: invoices, bank 
 
 ## Status
 
-filevet detects active content, known malware and parser attacks in PDF, CSV, XLSX and legacy Office files, ISO 20022 XML and ZIP archives, signs of tampering and inconsistent financial data, and hidden content aimed at AI pipelines. It runs as a CLI, a Python library or a REST API. It follows semantic versioning, and [docs/stability.md](https://github.com/pablodt00/filevet/blob/master/docs/stability.md) lists what a minor or patch release won't break. It hasn't been tested against real-world traffic, only against a synthetic corpus.
+filevet detects active content, known malware and parser attacks in PDF, CSV, XLSX and legacy Office files, ISO 20022 XML and ZIP archives, signs of tampering and inconsistent financial data, and hidden content aimed at AI pipelines. It runs as a CLI, a Python library or a REST API. It follows semantic versioning, and [docs/stability.md](https://github.com/pablodt00/filevet/blob/master/docs/stability.md) lists what a minor or patch release won't break. It hasn't been tested against real-world traffic, only against a synthetic corpus. [Detection and false positives](https://github.com/pablodt00/filevet/blob/master/docs/detection.md) has the numbers.
 
 ## Quickstart
 
@@ -278,7 +278,7 @@ The synthetic test corpus in `tests/corpus/cases/` has one case per threat and p
 - 7z, RAR and gzip archives are detected but not extracted, so their contents aren't scanned.
 - VBA is found by its source text. P-code-only projects (VBA stomping) can get past it.
 - No ISO 20022 XSDs ship with filevet yet, so schema validation only runs once you supply them.
-- The rules are tested against a synthetic corpus, not real-world malware.
+- The rules are tested against a synthetic corpus, not real-world malware. See [detection and false positives](https://github.com/pablodt00/filevet/blob/master/docs/detection.md).
 - It doesn't replace antivirus or EDR, email security, or human review of high-value payments.
 - Integrity checks only see traces of editing. A document forged from scratch, or flattened into a new PDF, looks clean to them. Scanned images aren't read.
 - PDF signatures are checked offline, against the trust roots you supply, without revocation data.
