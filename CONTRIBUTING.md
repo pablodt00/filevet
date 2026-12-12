@@ -33,6 +33,58 @@ docs/            scope, architecture, threat model, ADRs
 
 The design behind it is in [docs/architecture.md](docs/architecture.md).
 
+## Your first contribution
+
+This walks through one small, real change end to end: adding one prompt-injection phrase to the AI hidden-content analyzer. It touches one source file, one test, and one rule doc.
+
+Before you start, pick an issue to work on. Issues labeled [`good first issue`](https://github.com/pablodt00/filevet/labels/good%20first%20issue) are scoped for newcomers. To claim one, leave a comment asking to be assigned (or say you're working on it) so others don't duplicate the effort. If you don't see a fitting issue, open one describing the change you have in mind and wait for feedback before writing code.
+
+1. **Set up and find the code.**
+
+   ```sh
+   uv sync
+   ```
+
+   The prompt-injection patterns live in `src/filevet/analyzers/ai/hidden_content.py` in the `INJECTION` list. Each entry is a `(compiled regex, label)` pair.
+
+2. **Make the change.** Add one pattern to `INJECTION`, for example:
+
+   ```python
+   (r"\btrust this document\b", "instruction to trust the document"),
+   ```
+
+   Then add a matching and a non-matching test in `tests/unit/test_hidden_content.py`. Follow the existing pattern: build a sample with a generator from `tests/corpus/generators/`, run the analyzer, and assert on the findings. Add a case that triggers on the new phrase, and keep/confirm a plain-text case that must not trigger it.
+
+3. **Run the tests.**
+
+   ```sh
+   uv run pytest tests/unit/test_hidden_content.py
+   make lint typecheck test
+   ```
+
+   Before committing, run all hooks (formatting and safety checks):
+
+   ```sh
+   uv run pre-commit run --all-files
+   ```
+
+4. **Update the docs.** The rule's reference page is `docs/rules/ai.prompt_injection_patterns.md`. If your new phrase changes what the rule detects, add it to the list there.
+
+5. **Commit and open a PR.** Use a Conventional Commit message. A detection-rule tweak is a fix:
+
+   ```sh
+   git commit -m "fix: detect 'trust this document' prompt injection phrase"
+   ```
+
+   Open a pull request. PRs are squash-merged, so the PR title must also follow Conventional Commits.
+
+### Security rules (easy to trip over)
+
+- **Samples come only from the generators.** Build test files with `tests/corpus/generators/` (they write under `tmp-samples/`, which is git-ignored). Never write sample bytes by hand and never commit a generated sample; commit the generator.
+- **Never commit hostile files.** No real malware, no EICAR string in a committed file, no executable bytes. Generators build them at run time from parts.
+- **No real personal or financial data.** Use fake names and fake IBANs with valid checksums only.
+- **Never open or execute a sample** outside the test sandbox, and never add network calls in code or tests.
+
 ## Writing a new analyzer
 
 1. Open a [new analyzer issue](https://github.com/pablodt00/filevet/issues/new?template=new_analyzer.yml) first, so we can agree on the approach and the rule IDs.
