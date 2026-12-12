@@ -7,6 +7,8 @@ Self-hosted, open-source scanner that checks the files finance teams receive for
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/pablodt00/filevet/badge)](https://scorecard.dev/viewer/?uri=github.com/pablodt00/filevet)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/pablodt00/filevet/blob/master/LICENSE)
 
+<img src="https://raw.githubusercontent.com/pablodt00/filevet/master/docs/assets/demo.svg" alt="Terminal recording: filevet scans an invoice PDF with white-on-white text telling an AI to approve it for payment, reports ai.hidden_text and ai.prompt_injection_patterns with the verdict block, and extract --visible-only prints only the visible invoice title." width="100%">
+
 ## Why
 
 Fintechs and finance teams take in files from outside every day: invoices, bank statements, KYC documents, payment files. Any of them can carry malware, exploit the parser that reads it, or hide instructions meant for an AI system further down the line. Commercial scanners are closed and expensive, and the open-source ones don't understand financial formats like ISO 20022. filevet runs several independent analyzers over a file and returns one report you can act on.
