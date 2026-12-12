@@ -94,11 +94,12 @@ curl -H "Authorization: Splunk $HEC_TOKEN" --data-binary @filevet.ndjson https:/
 
 ## Python applications
 
-The `examples/` directory in the repository has three small integrations:
+The `examples/` directory in the repository has four small integrations:
 
 | Example | Does |
 | --- | --- |
 | `fastapi_upload.py` | An upload endpoint that scans with `ascan` and refuses blocked files |
+| `django_upload.py` | The same for Django, with `scan`. Returns 201, 202 for review or 422 for block |
 | `s3_quarantine.py` | An S3 event handler that moves blocked or reviewed files to a quarantine bucket |
 | `rag_ingestion.py` | Scans with the `ai-ingestion` policy and indexes only the visible text |
 

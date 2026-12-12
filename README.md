@@ -129,7 +129,7 @@ text = extract_text("invoice.pdf", visible_only=True)
 clean, removed = sanitize("invoice.pdf")
 ```
 
-`examples/` has a FastAPI upload endpoint, an S3 event handler that moves files to a quarantine bucket, and a RAG ingestion script.
+`examples/` has FastAPI and Django upload endpoints, an S3 event handler that moves files to a quarantine bucket, and a RAG ingestion script.
 
 ### CI and pre-commit
 
