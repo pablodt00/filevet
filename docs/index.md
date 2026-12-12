@@ -6,6 +6,8 @@ Several independent analyzers read each file. They look for active content and k
 
 filevet runs as a CLI, a Python library, a REST API with async workers, or a Helm release on Kubernetes. It never runs, renders or uploads the files it scans, and each analyzer works in its own sandboxed worker.
 
+![Terminal recording: filevet scans an invoice PDF with white-on-white text telling an AI to approve it for payment, reports ai.hidden_text and ai.prompt_injection_patterns with the verdict block, and extract --visible-only prints only the visible invoice title.](assets/demo.svg)
+
 ```sh
 pipx install filevet
 filevet scan statement.pdf
