@@ -55,9 +55,7 @@ def test_mt940_balanced_statement(sample_dir: Path) -> None:
     with path.open("rb") as stream:
         lines = stream.read(4096).decode("ascii").splitlines()
     assert path.suffix == ".sta"
-    assert [line.split(":")[1] for line in lines] == [
-        "20", "25", "28C", "60F", "61", "86", "62F"
-    ]
+    assert [line.split(":")[1] for line in lines] == ["20", "25", "28C", "60F", "61", "86", "62F"]
     iban = lines[1].removeprefix(":25:")
     assert iban == generators.fake_iban(1)
     digits = "".join(str(int(c, 36)) for c in iban[4:] + iban[:4])
