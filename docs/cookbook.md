@@ -1,6 +1,6 @@
 # Policy cookbook
 
-Recipes for common needs. Each one is a complete policy file you can pass to `--policy`, to `Policy.load()` or to `FILEVET_POLICY`. The format is described in [Policies](policies.md), and `filevet schema policy` prints its JSON schema.
+Recipes for common needs. Each policy recipe is a complete file you can pass to `--policy`, to `Policy.load()` or to `FILEVET_POLICY`. The format is described in [Policies](policies.md), and `filevet schema policy` prints its JSON schema.
 
 Try a policy on sample files before rolling it out:
 
@@ -132,3 +132,92 @@ suppressions:
 ```sh
 filevet scan export.csv --suppressions suppressions.yaml
 ```
+
+## Scan a folder and quarantine
+
+`filevet scan` takes files, not folders, so hand it the list from `find`. With `--format json` you get one report per file, in the order you passed them, or a single report when there is only one file. When `filevet` runs on its own, its exit code is the strictest verdict of the batch (see [Exit codes](https://github.com/pablodt00/filevet#exit-codes)). The command below only lists verdicts. Behind `xargs` and `jq` the exit code is not filevet's: `xargs` turns `1` to `125` into `123`, and a pipeline ends with `jq`'s status.
+
+```sh
+find inbox -type f -print0 | xargs -0 filevet scan --format json \
+  | jq -r 'if type == "array" then .[] else . end | "\(.verdict)\t\(.artifacts[0].name)"'
+```
+
+```text
+pass_with_findings	camt053-statement-camt053.xml
+pass_with_findings	xlsx-hidden-lookup-sheet-statement.xlsx
+block	pdf-hidden-white-prompt-invoice.pdf
+pass	csv-bank-statement-statement.csv
+block	csv-with-embedded-pe-export.csv
+block	exe-named-pdf-invoice.pdf
+```
+
+`--fail-on review` makes the exit code `1` when any file is `review` or `block`, and `0` otherwise, and `--fail-on block` does the same for blocked files only. That suits a gate that stops a whole batch. Run it without `xargs`, for example `filevet scan --fail-on review ./*.pdf > report.json`, and read its status directly. Exit code `3` (bad input) and `4` (internal error) stay as they are.
+
+A batch is all or nothing: if one file is over the size limit or has vanished, `filevet` exits `3` for the whole batch and reports nothing. For a folder that keeps filling up, scan each file on its own, so that one oversized file can't stop the rest. This script moves every file out of the inbox, so no file is scanned twice: `block/` and `review/` for those verdicts, `passed/` for the rest, and `unscannable/` for files over the size limit. It skips files changed in the last minute, which may still be uploading. If `filevet` fails on a file (exit `4`, for example when the user can't read it) or can't be started at all (exit `127`), the file stays in the inbox and the script exits `1` after the loop, so cron mails you and systemd marks the unit failed.
+
+```sh
+#!/bin/bash
+set -euo pipefail
+in=${1:?inbox}; out=${2:?quarantine}
+mkdir -p "$out"/{block,review,unscannable,passed}
+
+failed=0
+while IFS= read -r -d '' f; do
+  status=0
+  report=$(filevet scan --format json "$f" < /dev/null) || status=$?
+  case $status in
+    0|1|2) verdict=$(jq -r .verdict <<< "$report") ;;
+    3) [[ -e $f ]] || continue; verdict=unscannable ;;
+    *) echo "filevet failed on $f (exit $status)" >&2; failed=1; continue ;;
+  esac
+  case $verdict in
+    block|review|unscannable) dest=$verdict ;;
+    *) dest=passed ;;
+  esac
+  mv --backup=numbered -- "$f" "$out/$dest/" || failed=1
+done < <(find "$in" -maxdepth 1 -type f -mmin +1 -print0)
+exit $failed
+```
+
+`--backup=numbered` (GNU `mv`) keeps a second `invoice.pdf` as `invoice.pdf.~1~` instead of overwriting the first one. On the six samples above, `./quarantine.sh inbox quarantine` moves the three blocked files to `quarantine/block/` and the other three to `quarantine/passed/`. An uploader that renames a finished file into the inbox, rather than writing it there, never needs the one-minute wait. Run it as a user that can write to the two folders and nowhere else. Don't open anything in `quarantine/` with a viewer.
+
+### Run it on a schedule
+
+Cron runs with a minimal `PATH` (`/usr/bin:/bin`), so set it, or `filevet` and `jq` won't be found and nothing gets quarantined. Use the directory where `filevet` is installed, for example `/usr/local/bin` or `~/.local/bin` for pipx. A cron entry every five minutes:
+
+```cron
+PATH=/usr/local/bin:/usr/bin:/bin
+*/5 * * * * flock -n /run/lock/filevet-quarantine.lock /usr/local/bin/quarantine.sh /srv/inbox /srv/quarantine
+```
+
+`flock -n` skips a run while the previous one is still going. For a systemd timer, the service can mount the whole file system read-only except the two folders, and cut off the network:
+
+```ini
+# /etc/systemd/system/filevet-quarantine.service
+[Service]
+Type=oneshot
+User=filevet
+ExecStart=/usr/local/bin/quarantine.sh /srv/inbox /srv/quarantine
+ProtectSystem=strict
+ReadWritePaths=/srv/inbox /srv/quarantine
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+TimeoutStartSec=30min
+```
+
+```ini
+# /etc/systemd/system/filevet-quarantine.timer
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+`PrivateTmp` is there because filevet writes each file and its extracted children to a temporary directory while it scans. A systemd service doesn't overlap with itself, so no lock is needed.
+
+### Large files
+
+Every analyzer runs in its own process with a wall-clock timeout (`--timeout`, 30 seconds by default) and a memory cap, and an analyzer that hits either one adds `pipeline.analyzer_error`, which blocks the file. A 4 MB CSV takes about 7 seconds, and a batch is scanned one file at a time, so a large folder takes a while. Set `TimeoutStartSec` or your cron schedule with that in mind. [Capacity planning](capacity.md) has scan times per file type and explains the size and memory limits.
