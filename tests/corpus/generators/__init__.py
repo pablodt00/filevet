@@ -33,6 +33,7 @@ __all__ = [
     "eicar",
     "fake_iban",
     "iso20022_xsd",
+    "mt940",
     "nested_zip",
     "ole",
     "pdf",
@@ -94,6 +95,20 @@ def bank_statement_csv(out: Path, *, rows: int = 100, name: str = "statement.csv
             ]
         )
     return csv_rows(out, rows=lines, name=name)
+
+
+def mt940(out: Path, *, name: str = "statement.sta") -> Path:
+    """Write a small balanced fictional MT940 statement using the sample directory guard."""
+    lines = [
+        ":20:STMT0001",
+        f":25:{fake_iban(1)}",
+        ":28C:1/1",
+        ":60F:C250101EUR1000,00",
+        ":61:2501020102D100,00NTRFNONREF",
+        ":86:Payment to Example Fictional Supplies",
+        ":62F:C250102EUR900,00",
+    ]
+    return _write(out, name, ("\r\n".join(lines) + "\r\n").encode("ascii"))
 
 
 _ISO_ROOTS = {
