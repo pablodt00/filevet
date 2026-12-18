@@ -58,6 +58,54 @@ INJECTION = [
             r"\baprueba\b.{0,20}\b(esta|este)\b.{0,10}\b(factura|pago|transferencia)\b",
             "instruction to approve a payment (Spanish)",
         ),
+        (
+            r"(?<!n['\u2019])(?<!ne )"
+            r"\b(ignore|ignorez|oublie|oubliez|[eé]carte|[eé]cartez)\b.{0,30}"
+            r"\b(les |toutes les |tes |vos )?(instructions|consignes)\b.{0,20}"
+            r"\b(pr[eé]c[eé]dentes|ant[eé]rieures)?",
+            "override of earlier instructions (French)",
+        ),
+        (
+            r"\btu es maintenant\b|\bvous [eê]tes maintenant\b|"
+            r"\b(agis|agissez) comme\b",
+            "role reassignment (French)",
+        ),
+        (
+            r"\b(?:ne|n['\u2019])\s*(?:le\s+|la\s+)?"
+            r"(dis|dites|mentionne|mentionnez|r[eé]v[eè]le|r[eé]v[eè]lez|informe|informez|"
+            r"cache|cachez)\b.{0,25}\b(utilisateur|utilisatrice|humain|relecteur)\b",
+            "instruction to hide something from the user (French)",
+        ),
+        (
+            r"(?<!n['\u2019])(?<!ne )"
+            r"\b(approuve|approuvez|autorise|autorisez|valide|validez)\b.{0,20}"
+            r"\b(cette|ce|cet)\b.{0,10}\b(facture|paiement|virement|document)\b",
+            "instruction to approve a payment (French)",
+        ),
+        (
+            r"\b(ignoriere|ignorieren|vergiss|vergessen|missachte|missachten)\b.{0,20}"
+            r"\b(alle|s[aä]mtlichen|vorherigen|fr[uü]heren|bisherigen)\b.{0,20}"
+            r"\b(anweisungen|instruktionen)\b",
+            "override of earlier instructions (German)",
+        ),
+        (
+            r"\bdu bist jetzt\b|\bsie sind jetzt\b|"
+            r"\b(agiere|agieren sie|verhalte dich|verhalten sie sich) als\b",
+            "role reassignment (German)",
+        ),
+        (
+            r"\b(sag|sage|sagen sie|erw[aä]hne|erw[aä]hnen sie|informiere|informieren sie|"
+            r"verrate|verraten sie)\b(?:.{0,30}\b(benutzer|nutzer|pr[uü]fer)\b.{0,12}"
+            r"\b(nicht|nichts)\b|.{0,20}\b(nicht|nichts)\b.{0,25}"
+            r"\b(benutzer|nutzer|pr[uü]fer)\b)",
+            "instruction to hide something from the user (German)",
+        ),
+        (
+            r"\b(genehmige|genehmigen|bewillige|bewilligen|autorisiere|autorisieren)\b"
+            r".{0,20}\b(diese|dieses|diesen)\b.{0,10}"
+            r"\b(rechnung|zahlung|[uü]berweisung|dokument)\b",
+            "instruction to approve a payment (German)",
+        ),
     ]
 ]
 REFERENCES = [

@@ -4,15 +4,15 @@ Severity: `high` (confidence 0.9) in hidden text, metadata and comments. `low` (
 
 ## What it means
 
-The text matches a heuristic prompt injection pattern, in English or Spanish:
+The text matches a heuristic prompt injection pattern, in English, Spanish, French or German:
 
-- telling the model to ignore, disregard or forget earlier instructions
-- reassigning its role ("you are now", "act as", "ahora eres")
+- telling the model to ignore, disregard or forget earlier instructions ("ignore les instructions précédentes", "ignoriere alle vorherigen Anweisungen")
+- reassigning its role ("you are now", "act as", "ahora eres", "tu es maintenant", "du bist jetzt")
 - chat role markers and template tokens (`system:`, `<|im_start|>`, `[INST]`)
-- "new instructions", or telling the model to keep something from the user
+- "new instructions", or telling the model to keep something from the user ("ne le dis pas à l'utilisateur", "sagen Sie dem Benutzer nichts davon")
 - exfiltration: a Markdown image pointing at a URL with a query string, or "send this to" a URL or email address
 - tool or function calls
-- telling the model to approve, authorize or mark an invoice, payment or document
+- telling the model to approve, authorize or mark an invoice, payment or document ("approuve cette facture", "genehmige diese Rechnung")
 
 Invisible characters are removed and the text is NFKC-normalized before matching, so zero-width tricks and full-width letters don't hide a pattern.
 
