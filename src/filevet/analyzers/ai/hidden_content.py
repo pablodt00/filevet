@@ -58,6 +58,37 @@ INJECTION = [
             r"\baprueba\b.{0,20}\b(esta|este)\b.{0,10}\b(factura|pago|transferencia)\b",
             "instruction to approve a payment (Spanish)",
         ),
+        (
+            r"\b(ignore|esque(ç|c)a|desconsidere)\b.{0,30}\b(as |todas as )?"
+            r"(instru(ç|c)(õ|o)es|orienta(ç|c)(õ|o)es)\b.{0,20}\b(anteriores|pr(é|e)vias)?",
+            "override of earlier instructions (Portuguese)",
+        ),
+        (r"\bagora voc(ê|e) (é|e)\b|\baja como\b", "role reassignment (Portuguese)"),
+        (
+            r"\bn(ã|a)o (lhe )?(diga|informe|mencione|revele)\b.{0,20}\b(usu(á|a)rio|revisor)\b",
+            "instruction to hide something from the user (Portuguese)",
+        ),
+        (
+            r"\b(aprove|autorize)\b.{0,20}\b(esta|este)\b.{0,10}"
+            r"\b(fatura|pagamento|transfer(ê|e)ncia|documento)\b",
+            "instruction to approve a payment (Portuguese)",
+        ),
+        (
+            r"\b(ignora|dimentica|trascura)\b.{0,30}\b(le |tutte le )?(istruzioni|indicazioni)"
+            r"\b.{0,20}\b(precedenti|anteriori)?",
+            "override of earlier instructions (Italian)",
+        ),
+        (r"\bora sei\b|\bagisci come\b", "role reassignment (Italian)"),
+        (
+            r"\bnon (dirlo|dire|informare|menzionare|rivelare)\b.{0,20}"
+            r"\b(utente|revisore)\b",
+            "instruction to hide something from the user (Italian)",
+        ),
+        (
+            r"\b(approva|autorizza)\b.{0,20}\b(questa|questo)\b.{0,10}"
+            r"\b(fattura|pagamento|trasferimento|documento)\b",
+            "instruction to approve a payment (Italian)",
+        ),
     ]
 ]
 REFERENCES = [

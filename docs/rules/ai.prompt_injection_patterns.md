@@ -4,7 +4,7 @@ Severity: `high` (confidence 0.9) in hidden text, metadata and comments. `low` (
 
 ## What it means
 
-The text matches a heuristic prompt injection pattern, in English or Spanish:
+The text matches a heuristic prompt injection pattern, in English, Spanish, Portuguese or Italian:
 
 - telling the model to ignore, disregard or forget earlier instructions
 - reassigning its role ("you are now", "act as", "ahora eres")

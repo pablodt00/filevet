@@ -254,7 +254,7 @@ Each rule has a page in [docs/rules/](https://github.com/pablodt00/filevet/tree/
 | `ai.hidden_text_office` | DOCX, XLSX | Hidden or white runs, hidden and very hidden sheets, hidden rows and columns, white fonts, custom XML parts | low, medium | [OWASP LLM01](https://owasp.org/www-project-top-10-for-large-language-model-applications/) |
 | `ai.metadata_payload` | PDF, DOCX, XLSX | Instruction-like text in Title, Subject, Keywords, XMP or document properties | high | [MITRE ATLAS AML.T0051](https://atlas.mitre.org/techniques/AML.T0051) |
 | `ai.unicode_smuggling` | PDF, Office, CSV, XML, text | Unicode tag characters, bidi overrides, zero-width characters inside words, Latin mixed with Cyrillic or Greek look-alikes | medium, high | [Trojan Source](https://trojansource.codes/) |
-| `ai.prompt_injection_patterns` | PDF, Office, CSV, XML, text | English and Spanish injection phrases, role markers, exfiltration and tool-call patterns, payment approval instructions. High in hidden text and metadata, low in visible text | low, high | [OWASP LLM01](https://owasp.org/www-project-top-10-for-large-language-model-applications/) |
+| `ai.prompt_injection_patterns` | PDF, Office, CSV, XML, text | English, Spanish, Portuguese and Italian injection phrases, role markers, exfiltration and tool-call patterns, payment approval instructions. High in hidden text and metadata, low in visible text | low, high | [OWASP LLM01](https://owasp.org/www-project-top-10-for-large-language-model-applications/) |
 
 ### Configuration
 
@@ -282,7 +282,7 @@ The synthetic test corpus in `tests/corpus/cases/` has one case per threat and p
 - It doesn't replace antivirus or EDR, email security, or human review of high-value payments.
 - Integrity checks only see traces of editing. A document forged from scratch, or flattened into a new PDF, looks clean to them. Scanned images aren't read.
 - PDF signatures are checked offline, against the trust roots you supply, without revocation data.
-- Hidden-content checks assume a white page and estimate glyph positions, so text hidden by a dark vector shape, or made unreadable in a way the rules don't model, gets through. The prompt injection patterns are heuristics in English and Spanish only.
+- Hidden-content checks assume a white page and estimate glyph positions, so text hidden by a dark vector shape, or made unreadable in a way the rules don't model, gets through. The prompt injection patterns are heuristics in English, Spanish, Portuguese and Italian only.
 - The default `subprocess` sandbox contains crashes, hangs and memory blowups, but it isn't a security boundary. In production, use the `nsjail` or `gvisor` backend, or run workers under gVisor in Kubernetes.
 - It doesn't analyze network traffic, attribute malware to families, or store scanned files.
 
