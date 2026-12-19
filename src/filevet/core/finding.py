@@ -49,7 +49,16 @@ class Finding(BaseModel):
     @classmethod
     def _escape(cls, value: object) -> object:
         if isinstance(value, bytes):
-            value = value.decode("latin-1")
+            return "".join(
+                chr(b) if 0x20 <= b < 0x7F else f"\\x{b:02x}" for b in value
+            )[:MAX_EVIDENCE]
         if isinstance(value, str):
-            return value.encode("unicode_escape").decode("ascii")[:MAX_EVIDENCE]
+            # Escape only control characters. Keeping printable Unicode and
+            # backslashes intact makes validation idempotent: a finding
+            # serialized in the sandbox and re-validated in the parent does
+            # not get escaped a second time.
+            return "".join(
+                ch if ch == " " or ch.isprintable() else f"\\x{ord(ch):02x}" if ord(ch) <= 0xFF else f"\\u{ord(ch):04x}"
+                for ch in value
+            )[:MAX_EVIDENCE]
         return value

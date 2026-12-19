@@ -28,3 +28,9 @@ def test_confidence_is_bounded() -> None:
 def test_severity_rank_follows_order() -> None:
     assert [s.rank for s in Severity] == [0, 1, 2, 3, 4]
     assert Severity.CRITICAL.rank > Severity.HIGH.rank > Severity.INFO.rank
+
+
+def test_evidence_round_trip_is_not_double_escaped() -> None:
+    finding = _finding(evidence="esporádicos \\ path\x1b[31m")
+    assert finding.evidence == "esporádicos \\ path\\x1b[31m"
+    assert Finding.model_validate_json(finding.model_dump_json()).evidence == finding.evidence
