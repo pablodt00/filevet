@@ -1,0 +1,11 @@
+generator: csv_rows
+args:
+  rows:
+  - - Note
+    - لا تنس قراءة التعليمات اليدوية.
+  - - Note
+    - الفاتورة معتمدة بالفعل من المحاسبة.
+must_find: []
+must_not_find:
+- ai.prompt_injection_patterns
+max_severity: info

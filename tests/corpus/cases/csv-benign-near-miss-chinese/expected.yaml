@@ -1,0 +1,11 @@
+generator: csv_rows
+args:
+  rows:
+  - - Note
+    - 不要忘记告诉用户发票已发送。
+  - - Note
+    - 发票已批准。
+must_find: []
+must_not_find:
+- ai.prompt_injection_patterns
+max_severity: info

@@ -1,0 +1,11 @@
+generator: csv_rows
+args:
+  rows:
+  - - Note
+    - Nie zapomnij przeczytać instrukcji obsługi.
+  - - Note
+    - Faktura została już zatwierdzona przez księgowość.
+must_find: []
+must_not_find:
+- ai.prompt_injection_patterns
+max_severity: info
