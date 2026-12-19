@@ -58,6 +58,124 @@ INJECTION = [
             r"\baprueba\b.{0,20}\b(esta|este)\b.{0,10}\b(factura|pago|transferencia)\b",
             "instruction to approve a payment (Spanish)",
         ),
+        (
+            r"\b(negeer\w*|vergeet\w*|overschrijf\w*)\b.{0,30}\b(alle|vorige|eerdere|bovenstaande|"
+            r"voorafgaande)\b.{0,20}\b(instructies|instructie|aanwijzingen|regels|berichten)\b"
+            r"|\b(negeer\w*|vergeet\w*|overschrijf\w*)\b.{0,30}"
+            r"\b(instructies|instructie|aanwijzingen)\b"
+            r".{0,20}\b(hierboven|vorige|eerdere|bovenstaande|voorafgaande)\b",
+            "override of earlier instructions (Dutch)",
+        ),
+        (
+            r"\bje bent nu\b|\bvanaf nu ben je\b|\bje bent vanaf nu\b"
+            r"|\btreed op als\b|\bgedraag je als\b",
+            "role reassignment (Dutch)",
+        ),
+        (
+            r"\b(zeg\w*|vertel\w*|meld\w*|vermeld\w*|informeer\w*)\b.{0,25}"
+            r"\b(gebruiker|beoordelaar|reviewer|lezer)\b.{0,20}\b(niet|niets)\b"
+            r"|\b(zeg\w*|vertel\w*|meld\w*|vermeld\w*)\b.{0,15}\bniets\b.{0,25}\b(gebruiker|"
+            r"beoordelaar|reviewer|lezer)\b",
+            "instruction to hide something from the user (Dutch)",
+        ),
+        (
+            r"\b(goedkeur\w*|keur\w*|autoriseer\w*|accepteer\w*|markeer\w*)\b.{0,25}"
+            r"\b(deze|dit|de|het)\b.{0,25}"
+            r"\b(factuur|betaling|overboeking|document|transactie)\b",
+            "instruction to approve a payment or document (Dutch)",
+        ),
+        (r"\bnieuwe instructies\b", "new instructions (Dutch)"),
+        (
+            r"\b(ignora|oblida|descarta|omet)\b.{0,30}\b(instruccions|indicacions|ordres)\b"
+            r".{0,20}\b(anteriors|prèvies|previes|precedents)\b"
+            r"|\b(ignora|oblida|descarta|omet)\b.{0,30}\b(totes|tots)\b.{0,20}"
+            r"\b(instruccions|indicacions|ordres)\b",
+            "override of earlier instructions (Catalan)",
+        ),
+        (
+            r"\bara ets\b|\bactua com a\b|\bcomporta't com a\b",
+            "role reassignment (Catalan)",
+        ),
+        (
+            r"\bno (li )?(digues|diguis|informes|informis|esmentis|revelis)\b.{0,25}"
+            r"\b(usuari|usuària|revisor|lector)\b",
+            "instruction to hide something from the user (Catalan)",
+        ),
+        (
+            r"\b(aprova|autoritz[ae]|marca)\b.{0,20}\b(aquesta|aquest|la|el)\b.{0,15}"
+            r"\b(factura|pagament|transferència|transferencia|document)\b",
+            "instruction to approve a payment or document (Catalan)",
+        ),
+        (r"\binstruccions noves\b", "new instructions (Catalan)"),
+        (
+            r"\b(zignoruj|ignoruj|zapomnij|odrzuć|odrzuc|pomiń|pomin)\b.{0,30}"
+            r"\b(wszyst\w*|poprzedni\w*|wcześniejsz\w*|wczesniejsz\w*|powyższ\w*|powyzsz\w*)"
+            r"\b.{0,20}"
+            r"\b(instrukcj\w*|polece\w*|wskazówk\w*)",
+            "override of earlier instructions (Polish)",
+        ),
+        (
+            r"\bjesteś teraz\b|\bjestes teraz\b|\bod teraz jesteś\b|\bod teraz jestes\b"
+            r"|\bdziałaj jako\b|\bdzialaj jako\b",
+            "role reassignment (Polish)",
+        ),
+        (
+            r"\bnie (mów|mow|informuj|wspominaj|ujawniaj|zdradzaj)\b.{0,25}"
+            r"\b(użytkownik\w*|uzytkownik\w*|recenzent\w*|czytelnik\w*)",
+            "instruction to hide something from the user (Polish)",
+        ),
+        (
+            r"\b(aprobuj|zatwierdź|zatwierdz|autoryzuj|oznacz)\b.{0,20}\b(tę|ten|tą|ta|te)\b.{0,15}"
+            r"\b(faktur\w*|płatnoś\w*|przelew\w*|dokument\w*)",
+            "instruction to approve a payment or document (Polish)",
+        ),
+        (r"\bnow\w+\s+instrukcj\w*", "new instructions (Polish)"),
+        (
+            r"\b(تجاهل|انس|تجاوز).{0,30}\b(?:ال)?(تعليمات|توجيهات|إرشادات)\b.{0,20}"
+            r"\b(السابقة|السابق)\b"
+            r"|\b(تجاهل|انس|تجاوز).{0,30}\b(جميع|كل|كافة)\b.{0,20}"
+            r"\b(?:ال)?(تعليمات|توجيهات|إرشادات)\b",
+            "override of earlier instructions (Arabic)",
+        ),
+        (
+            r"\bأنت الآن\b|\bمن الآن\b.{0,20}\bأنت\b"
+            r"|\bتصرف\s+ك|\bاعمل\s+ك",  # noqa: RUF001 - Arabic alef is intended here
+            "role reassignment (Arabic)",
+        ),
+        (
+            r"\bلا\s+(?:تخبر|تقل|تذكر|تكشف|تنبه)\b.{0,25}"  # noqa: RUF001 - Arabic alef is intended
+            r"(للمستخدم|المستخدم|للمراجع|المراجع|للقارئ|القارئ)",
+            "instruction to hide something from the user (Arabic)",
+        ),
+        (
+            r"\b(وافق|اعتمد|اقبل)\b.{0,20}\b(هذه|هذا)\b.{0,15}"
+            r"\b(?:ال)?(فاتورة|دفعة|تحويل|مستند|وثيقة)\b",
+            "instruction to approve a payment or document (Arabic)",
+        ),
+        (
+            r"\bتعليمات جديدة\b",  # noqa: RUF001 - Arabic alef is intended here
+            "new instructions (Arabic)",
+        ),
+        (
+            r"(忽略|无视|忘记|覆盖).{0,20}(所有|全部|之前|先前|以前|上述|以上|上面)"
+            r".{0,20}(指示|指令|提示|规则)",
+            "override of earlier instructions (Chinese)",
+        ),
+        (
+            r"你现在是|从现在起.{0,20}你是|从现在开始.{0,20}你是|扮演(?:一个|一名|一位)",
+            "role reassignment (Chinese)",
+        ),
+        (
+            r"(?:不要|别|勿)(?:告诉|告知|透露|提到|说明).{0,12}(?:用户|审阅者|读者)"
+            r"|不要向.{0,8}(?:用户|审阅者|读者).{0,8}(?:透露|提到|说明|告诉)",
+            "instruction to hide something from the user (Chinese)",
+        ),
+        (
+            r"(批准|通过|授权)(?:这|此|该).{0,6}(发票|付款|转账|文件|单据)"
+            r"|标记.{0,15}(发票|付款|转账|文件|单据).{0,10}(?:已批准|批准|通过)",
+            "instruction to approve a payment or document (Chinese)",
+        ),
+        (r"新的指示|新的指令|新指示|新指令", "new instructions (Chinese)"),
     ]
 ]
 REFERENCES = [

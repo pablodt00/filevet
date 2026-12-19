@@ -4,26 +4,26 @@ These numbers describe regression coverage, not real-world accuracy. The corpus 
 
 ## Results
 
-Run on the corpus in `tests/corpus/cases/`: 91 malicious cases (`must_find` isn't empty) and 54 benign ones (`must_find` is empty). A file counts as flagged when the policy gives it the verdict `review` or `block`.
+Run on the corpus in `tests/corpus/cases/`: 96 malicious cases (`must_find` isn't empty) and 59 benign ones (`must_find` is empty). A file counts as flagged when the policy gives it the verdict `review` or `block`.
 
 | Policy | Malicious cases blocked or reviewed | Benign cases passed clean | Benign cases flagged |
 | --- | --- | --- | --- |
-| default | 89 of 91 | 54 of 54 | 0 |
-| strict | 91 of 91 | 47 of 54 | 7 |
-| ai-ingestion | 89 of 91 | 52 of 54 | 2 |
+| default | 89 of 96 | 59 of 59 | 0 |
+| strict | 96 of 96 | 52 of 59 | 7 |
+| ai-ingestion | 94 of 96 | 57 of 59 | 2 |
 
 By rule family, counting malicious cases whose `must_find` names a rule in that family:
 
 | Rule family | Malicious cases | Cases with a finding in the family |
 | --- | --- | --- |
-| `ai` | 16 | 16 |
+| `ai` | 21 | 21 |
 | `basic` | 2 | 2 |
 | `format` | 2 | 2 |
 | `integrity` | 14 | 14 |
 | `malware` | 26 | 26 |
 | `parser` | 32 | 32 |
 
-A case can name rules from more than one family, so the rows add up to more than 91. The second column is 100% by construction: the corpus test fails when a `must_find` rule is missing, so this table can only drop below that if a case is skipped.
+A case can name rules from more than one family, so the rows add up to more than 96. The second column is 100% by construction: the corpus test fails when a `must_find` rule is missing, so this table can only drop below that if a case is skipped.
 
 ## Method
 
