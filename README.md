@@ -260,6 +260,7 @@ Each rule has a page in [docs/rules/](https://github.com/pablodt00/filevet/tree/
 
 | Variable | Effect |
 | --- | --- |
+| `FILEVET_API_DOCS` | `1` serves Swagger UI at `/docs` and the OpenAPI schema at `/openapi.json` on the REST API. Off by default |
 | `FILEVET_CLAMD` | Address of `clamd`: `unix:/path/clamd.sock` or `tcp:host:port`. Without it, ClamAV isn't used |
 | `FILEVET_YARA_RULES` | Directories of extra `.yar` files, separated by `:` |
 | `FILEVET_XSD_DIR` | Directory of ISO 20022 XSDs, one `<message>.xsd` per version, such as `camt.053.001.08.xsd` |

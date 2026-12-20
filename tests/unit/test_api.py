@@ -126,12 +126,31 @@ def test_cors_only_when_configured() -> None:
 def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FILEVET_API_KEYS", "a, b")
     monkeypatch.setenv("FILEVET_SYNC_MAX_BYTES", "10")
+    monkeypatch.setenv("FILEVET_API_DOCS", "1")
     settings = api.Settings.from_env()
-    assert (settings.api_keys, settings.sync_max_bytes) == (frozenset({"a", "b"}), 10)
+    assert (settings.api_keys, settings.sync_max_bytes, settings.docs) == (
+        frozenset({"a", "b"}),
+        10,
+        True,
+    )
+
+
+def test_docs_off_by_default() -> None:
+    client, _ = _client()
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 404
+
+
+def test_docs_on_when_enabled() -> None:
+    client, _ = _client(docs=True)
+    assert client.get("/docs").status_code == 200
+    schema = client.get("/openapi.json").json()
+    assert set(schema["components"]["securitySchemes"]) == {"BearerAuth", "ApiKeyAuth"}
+    assert schema["paths"]["/v1/scans"]["post"]["summary"]
 
 
 def test_committed_openapi_is_current() -> None:
-    client, _ = _client()
+    client, _ = _client(docs=True)
     assert json.loads(OPENAPI.read_text()) == client.get("/openapi.json").json()
 
 

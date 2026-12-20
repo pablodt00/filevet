@@ -35,6 +35,7 @@ MAX_CLIENTS = 10_000
 class Settings(BaseModel):
     api_keys: frozenset[str] = frozenset()
     no_auth: bool = False
+    docs: bool = False
     sync_max_bytes: int = 5 << 20
     max_upload_bytes: int = DEFAULT_LIMITS.max_input_bytes
     rate_per_minute: int = 60
@@ -47,6 +48,7 @@ class Settings(BaseModel):
         values: dict[str, Any] = {
             "api_keys": _split(env.get("FILEVET_API_KEYS", "")),
             "no_auth": env.get("FILEVET_API_NO_AUTH") == "1",
+            "docs": env.get("FILEVET_API_DOCS") == "1",
             "cors_origins": _split(env.get("FILEVET_CORS_ORIGINS", "")),
         }
         for field, var in [
@@ -80,7 +82,16 @@ def create_app(
         yield
         stop.set()
 
-    app = FastAPI(title="filevet", version="1", lifespan=lifespan, docs_url=None, redoc_url=None)
+    # Interactive docs load scripts from a CDN, so they stay off unless
+    # FILEVET_API_DOCS=1; the OpenAPI schema follows the same switch.
+    app = FastAPI(
+        title="filevet",
+        version="1",
+        lifespan=lifespan,
+        docs_url="/docs" if settings.docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.docs else None,
+    )
     app.add_middleware(
         _Guard,
         max_bytes=settings.max_upload_bytes + MULTIPART_OVERHEAD,
@@ -115,7 +126,18 @@ def create_app(
 
     Auth = Annotated[str, Depends(authorize)]
 
-    @app.post("/v1/scans", responses={202: {"description": "Queued for an async worker"}})
+    @app.post(
+        "/v1/scans",
+        summary="Scan an upload (200 with the report, or 202 queued)",
+        responses={
+            200: {"description": "Scanned synchronously; body carries the report"},
+            202: {"description": "Queued for an async worker; poll the Location header"},
+            401: {"description": "Missing or unknown API key"},
+            413: {"description": "Upload too large"},
+            429: {"description": "Rate limit exceeded"},
+            503: {"description": "All synchronous scan slots are busy, retry later"},
+        },
+    )
     async def create_scan(
         request: Request, _: Auth, name: str = "", callback: str | None = None
     ) -> JSONResponse:
@@ -152,40 +174,55 @@ def create_app(
             {"id": None, "status": "done", "report": report.model_dump(mode="json")}
         )
 
-    @app.get("/v1/scans/{scan_id}")
+    @app.get("/v1/scans/{scan_id}", summary="Status and report of an async scan")
     async def get_scan(scan_id: Annotated[str, Path(pattern=SCAN_ID)], _: Auth) -> JSONResponse:
         state = q.backend.load(scan_id)
         if state is None:
             raise HTTPException(404, "no such scan, or its result has expired")
         return JSONResponse(json.loads(state))
 
-    @app.get("/v1/analyzers")
+    @app.get("/v1/analyzers", summary="Registered analyzers and the types they support")
     async def analyzers(_: Auth) -> list[dict[str, Any]]:
         return [
             {"name": a.name, "version": a.version, "types": supported_types(a)}
             for a in load_analyzers()
         ]
 
-    @app.get("/v1/policies")
+    @app.get("/v1/policies", summary="The active policy and the built-in ones")
     async def policies(_: Auth) -> dict[str, Any]:
         return {"active": q.policy.name, "built_in": list(BUILT_IN)}
 
-    @app.get("/healthz")
+    @app.get("/healthz", summary="The process is up")
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.get("/readyz")
+    @app.get("/readyz", summary="The queue answers, and ClamAV when configured")
     async def readyz() -> JSONResponse:
         checks = {"queue": await run_in_threadpool(q.backend.ping)}
         if address := os.environ.get("FILEVET_CLAMD"):
             checks["clamav"] = await run_in_threadpool(clamd_ping, address, 2)
         return JSONResponse(checks, status_code=200 if all(checks.values()) else 503)
 
-    @app.get("/metrics", response_class=PlainTextResponse)
+    @app.get("/metrics", response_class=PlainTextResponse, summary="Prometheus metrics")
     async def metrics() -> PlainTextResponse:
         counters = await run_in_threadpool(q.backend.counters)
         return PlainTextResponse(jobs.exposition(counters), media_type="text/plain; version=0.0.4")
 
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            schema = FastAPI.openapi(app)
+            schema.setdefault("components", {})["securitySchemes"] = {
+                "BearerAuth": {"type": "http", "scheme": "bearer"},
+                "ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
+            }
+            for path, operations in schema["paths"].items():
+                if path.startswith("/v1/"):
+                    for operation in operations.values():
+                        operation["security"] = [{"BearerAuth": []}, {"ApiKeyAuth": []}]
+            app.openapi_schema = schema
+        return app.openapi_schema
+
+    app.openapi = openapi  # type: ignore[method-assign]
     return app
 
 

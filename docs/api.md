@@ -8,7 +8,7 @@ export FILEVET_API_KEYS="$(printf %s "$MY_KEY" | sha256sum | cut -d' ' -f1)"
 filevet serve --host 0.0.0.0 --port 8000
 ```
 
-The OpenAPI spec is in [openapi.json](openapi.json) and at `/openapi.json` on a running server.
+The OpenAPI spec is in [openapi.json](openapi.json). Interactive docs are off by default, because the Swagger UI page loads scripts from a CDN and this service sits in front of untrusted files. Set `FILEVET_API_DOCS=1` to serve Swagger UI at `/docs` and the schema at `/openapi.json` on a running server; the schema follows the same switch, so neither is exposed unless you opt in. The docs page itself needs no API key; "Try it out" calls send the key you enter in the Authorize dialog.
 
 ## Endpoints
 
@@ -61,6 +61,7 @@ With Redis, the counters live in Redis, so every API replica reports the totals 
 | --- | --- | --- |
 | `FILEVET_API_KEYS` | | Comma-separated SHA-256 hashes of the API keys. Keys are sent as `Authorization: Bearer <key>` or `X-API-Key` |
 | `FILEVET_API_NO_AUTH` | | `1` turns API keys off, for use behind a proxy that does mTLS. The server won't start with neither set |
+| `FILEVET_API_DOCS` | | `1` serves Swagger UI at `/docs` and the OpenAPI schema at `/openapi.json`. Off by default |
 | `FILEVET_SYNC_MAX_BYTES` | 5 MiB | Uploads up to this size are scanned synchronously |
 | `FILEVET_MAX_UPLOAD_BYTES` | 50 MiB | Larger uploads get `413` |
 | `FILEVET_RATE_LIMIT` | 60 | Requests per minute per API key (per client address without keys) |
@@ -78,7 +79,7 @@ With Redis, the counters live in Redis, so every API replica reports the totals 
 - API keys are stored only as SHA-256 hashes and compared in constant time.
 - Request bodies are counted as they arrive and cut off past the upload limit, with or without a `Content-Length`.
 - Nothing is written to disk by the API except the scan's private temp directory, which is deleted afterwards. Queued uploads stay encrypted in Redis until a worker takes them.
-- The interactive docs pages (`/docs`, `/redoc`) are off, because they load scripts from a CDN.
+- The interactive docs page (`/docs`) and `/openapi.json` are off unless `FILEVET_API_DOCS=1`, because the page loads scripts from a CDN. `/redoc` stays off.
 - The rate limit is per process. Put a proxy in front for limits shared across replicas.
 - The Compose file publishes the API on `127.0.0.1` only, and Redis is capped at 2 GB without eviction, so a flood of queued uploads gets errors instead of pushing results out.
 - The request timeout ends the HTTP request. A synchronous scan that's already running finishes in the background, within the per-analyzer timeouts.

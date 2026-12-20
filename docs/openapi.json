@@ -7,7 +7,7 @@
   "paths": {
     "/v1/scans": {
       "post": {
-        "summary": "Create Scan",
+        "summary": "Scan an upload (200 with the report, or 202 queued)",
         "operationId": "create_scan_v1_scans_post",
         "parameters": [
           {
@@ -39,7 +39,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "Scanned synchronously; body carries the report",
             "content": {
               "application/json": {
                 "schema": {}
@@ -47,7 +47,19 @@
             }
           },
           "202": {
-            "description": "Queued for an async worker"
+            "description": "Queued for an async worker; poll the Location header"
+          },
+          "401": {
+            "description": "Missing or unknown API key"
+          },
+          "413": {
+            "description": "Upload too large"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "All synchronous scan slots are busy, retry later"
           },
           "422": {
             "description": "Validation Error",
@@ -59,12 +71,20 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
       }
     },
     "/v1/scans/{scan_id}": {
       "get": {
-        "summary": "Get Scan",
+        "summary": "Status and report of an async scan",
         "operationId": "get_scan_v1_scans__scan_id__get",
         "parameters": [
           {
@@ -97,12 +117,20 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
       }
     },
     "/v1/analyzers": {
       "get": {
-        "summary": "Analyzers",
+        "summary": "Registered analyzers and the types they support",
         "operationId": "analyzers_v1_analyzers_get",
         "responses": {
           "200": {
@@ -120,12 +148,20 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
       }
     },
     "/v1/policies": {
       "get": {
-        "summary": "Policies",
+        "summary": "The active policy and the built-in ones",
         "operationId": "policies_v1_policies_get",
         "responses": {
           "200": {
@@ -140,12 +176,20 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
       }
     },
     "/healthz": {
       "get": {
-        "summary": "Healthz",
+        "summary": "The process is up",
         "operationId": "healthz_healthz_get",
         "responses": {
           "200": {
@@ -167,7 +211,7 @@
     },
     "/readyz": {
       "get": {
-        "summary": "Readyz",
+        "summary": "The queue answers, and ClamAV when configured",
         "operationId": "readyz_readyz_get",
         "responses": {
           "200": {
@@ -183,7 +227,7 @@
     },
     "/metrics": {
       "get": {
-        "summary": "Metrics",
+        "summary": "Prometheus metrics",
         "operationId": "metrics_metrics_get",
         "responses": {
           "200": {
@@ -254,6 +298,17 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
       }
     }
   }
