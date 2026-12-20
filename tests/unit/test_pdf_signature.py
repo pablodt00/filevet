@@ -44,3 +44,15 @@ def test_unreadable_signed_pdf_is_a_finding(sample_dir: Path) -> None:
     path = sample_dir / "bad.pdf"
     path.write_bytes(b"%PDF-1.7\n1 0 obj << /ByteRange [0 1 2 3] >> endobj\n")
     assert _severities(path) == [Severity.HIGH]
+
+
+def test_importing_analyzer_does_not_load_pyhanko() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys; "
+        "import filevet.analyzers.integrity.pdf_signature; "
+        "assert 'pyhanko' not in sys.modules"
+    )
+    subprocess.run([sys.executable, "-W", "error", "-c", code], check=True)
