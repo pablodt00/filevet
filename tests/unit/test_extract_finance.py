@@ -54,20 +54,49 @@ def test_mask_keeps_first_and_last_group() -> None:
 @pytest.mark.parametrize(
     ("text", "value"),
     [
-        ("Total 1,234.56 EUR", Decimal("1234.56")),
-        ("Summe 1.234,56", Decimal("1234.56")),
-        ("Debit -125.00", Decimal("-125.00")),
-        ("Debit 125,00-", Decimal("-125.00")),
-        ("Amount 99.50", Decimal("99.50")),
+        pytest.param("Total 1,234.56 EUR", Decimal("1234.56"), id="us-grouping"),
+        pytest.param("Summe 1.234,56", Decimal("1234.56"), id="eu-grouping"),
+        pytest.param("Total 1 234,56", Decimal("1234.56"), id="space-grouping"),
+        pytest.param("CHF 1'234.56", Decimal("1234.56"), id="swiss-grouping"),
+        pytest.param("Debit -125.00", Decimal("-125.00"), id="leading-minus-dot"),
+        pytest.param("Debit -12,00", Decimal("-12.00"), id="leading-minus-comma"),
+        pytest.param("Debit 125,00-", Decimal("-125.00"), id="trailing-minus-comma"),
+        pytest.param("Debit 125.00-", Decimal("-125.00"), id="trailing-minus-dot"),
+        pytest.param("Amount 99.50", Decimal("99.50"), id="ungrouped-dot"),
+        pytest.param("Amount 1234,56", Decimal("1234.56"), id="ungrouped-comma"),
+        pytest.param("Total 1.234.567,89", Decimal("1234567.89"), id="multiple-groups"),
+        pytest.param("Debit -1'234.56", Decimal("-1234.56"), id="negative-grouping"),
+        pytest.param("Balance 0.00", Decimal("0.00"), id="zero"),
     ],
 )
 def test_amounts(text: str, value: Decimal) -> None:
     assert ef.amounts(text) == [value]
 
 
-@pytest.mark.parametrize("text", ["Date 15.01.2026", "VAT 19.00%", "Invoice 2026-0001", "1,000"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("Date 15.01.2026", id="date"),
+        pytest.param("VAT 19.00%", id="percentage-dot"),
+        pytest.param("VAT 19,00 %", id="percentage-spaced"),
+        pytest.param("VAT 19,00%", id="percentage-comma"),
+        pytest.param("Invoice 2026-0001", id="invoice-reference"),
+        pytest.param("1,000", id="integer-grouping"),
+        pytest.param("Version 1.2.3", id="version"),
+        pytest.param("Version 1.23.4", id="version-two-digit-group"),
+        pytest.param("Value 1,234.567", id="three-decimals"),
+        pytest.param("Reference 9234.56789", id="embedded-numeric-fragment"),
+    ],
+)
 def test_not_amounts(text: str) -> None:
     assert ef.amounts(text) == []
+
+
+def test_multiple_amounts() -> None:
+    assert ef.amounts("Net 1 234,56; VAT 19,00 %; debit 12,00-") == [
+        Decimal("1234.56"),
+        Decimal("-12.00"),
+    ]
 
 
 def test_dates() -> None:
